@@ -1,0 +1,26 @@
+kode,nama,provider,region,keterangan,C1,C2,C3,C4,C5,C6
+A01,Nusantara Cloud Starter 2G,NusaCloud ID,Jakarta (ID),Paket entry-level server lokal Jakarta,145000,2,1,40,2,8
+A02,Nusantara Cloud Pro 4G,NusaCloud ID,Jakarta (ID),Paket menengah web startup lokal,275000,4,2,80,4,9
+A03,Nusantara Cloud Scale 8G,NusaCloud ID,Jakarta (ID),Paket performa tinggi trafik padat,520000,8,4,160,6,8
+A04,GarudaHost VPS Basic,GarudaHost,Jakarta (ID),VPS SSD lokal untuk landing page & API ringan,125000,2,1,30,1,11
+A05,GarudaHost VPS Bisnis,GarudaHost,Jakarta (ID),VPS NVMe untuk aplikasi SaaS UMKM,310000,4,2,100,3,10
+A06,IndoNode Compute S2,IndoNode,Tangerang Selatan (ID),Node komputasi dengan koneksi IIX cepat,240000,4,2,60,3,7
+A07,IndoNode Compute M4,IndoNode,Tangerang Selatan (ID),Node menengah dengan penyimpanan NVMe lega,460000,8,4,120,5,7
+A08,BataviaCloud Lite 2G,BataviaCloud,Bekasi (ID),Paket ekonomis data center Tier-3 lokal,160000,2,2,50,2,12
+A09,SingaCompute NVMe 4G,SingaCompute,Singapura (SG),VPS Singapura hemat dengan NVMe cepat,195000,4,2,80,4,22
+A10,SingaCompute NVMe 8G,SingaCompute,Singapura (SG),Paket populer startup Asia Tenggara,360000,8,4,160,5,21
+A11,SingaCompute HighFreq 8G,SingaCompute,Singapura (SG),CPU frekuensi tinggi untuk microservice,430000,8,4,180,6,20
+A12,MerlionVPS Dev 2G,MerlionVPS,Singapura (SG),VPS developer untuk staging & bot,110000,2,1,50,2,25
+A13,MerlionVPS Growth 4G,MerlionVPS,Singapura (SG),VPS produksi skala awal region SG,220000,4,2,100,4,24
+A14,MerlionVPS Turbo 16G,MerlionVPS,Singapura (SG),Paket RAM besar untuk database & cache,680000,16,6,240,8,23
+A15,AsiaEdge Droplet S1,AsiaEdge,Singapura (SG),Instance cloud standar API gateway,185000,2,2,60,3,26
+A16,AsiaEdge Droplet M2,AsiaEdge,Singapura (SG),Instance seimbang untuk web & worker,340000,8,3,120,5,25
+A17,PacificCloud SG-Plus,PacificCloud,Singapura (SG),Bandwidth besar untuk media & CDN origin,295000,4,3,120,8,28
+A18,EuroBox VPS Value 4G,EuroBox,Frankfurt (DE),VPS Eropa harga miring spesifikasi besar,135000,4,2,100,10,165
+A19,EuroBox VPS Mega 8G,EuroBox,Frankfurt (DE),RAM & storage besar biaya rendah,210000,8,4,200,12,168
+A20,EuroBox VPS Ultra 16G,EuroBox,Nuremberg (DE),Resource besar untuk batch processing,350000,16,6,300,15,172
+A21,NordicHost Cloud S4,NordicHost,Helsinki (FI),Server hemat energi dengan storage luas,150000,4,2,120,10,185
+A22,NordicHost Cloud M8,NordicHost,Helsinki (FI),Kapasitas tinggi untuk sistem non-realtime,260000,8,4,240,12,188
+A23,WestCoast VPS Basic,WestCoast,Los Angeles (US),Server US Barat dengan bandwidth besar,175000,4,2,80,6,175
+A24,WestCoast VPS Pro,WestCoast,Los Angeles (US),Paket menengah US Barat,320000,8,4,160,10,178
+A25,TokyoNode Compute 4G,TokyoNode,Tokyo (JP),Alternatif Asia Timur dengan latensi sedang,250000,4,2,80,5,78

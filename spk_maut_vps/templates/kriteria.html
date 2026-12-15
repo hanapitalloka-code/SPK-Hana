@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block content %}
+
+{% if bobot_valid %}
+<div class="alert alert-success">
+  <div>
+    <strong>Status Bobot Valid:</strong> Total bobot seluruh kriteria adalah <strong>{{ "%.4f"|format(total_bobot) }} ({{ "%.1f"|format(total_bobot * 100) }}%)</strong>.
+  </div>
+</div>
+{% else %}
+<div class="alert alert-warning">
+  <div>
+    <strong>Peringatan Bobot:</strong> Total bobot saat ini adalah <strong>{{ "%.4f"|format(total_bobot) }} ({{ "%.1f"|format(total_bobot * 100) }}%)</strong>. Dalam metode MAUT, total bobot ideal adalah <strong>1.00 (100%)</strong>.
+  </div>
+  <button class="btn btn-warning btn-sm" onclick="normalisasiBobot()">Normalisasi Bobot ke 1.00</button>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Daftar Kriteria, Bobot, dan Atribut ({{ kriteria_list|length }} Kriteria)</div>
+      <div class="card-desc">Atur kriteria penilaian, jenis atribut (Benefit/Cost), dan bobot preferensi</div>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-outline" onclick="normalisasiBobot()">Normalisasi Bobot</button>
+      <button class="btn btn-primary" onclick="bukaModalTambahKrit()">+ Tambah Kriteria</button>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 60px;">No</th>
+          <th>Kode</th>
+          <th>Nama Kriteria</th>
+          <th>Satuan</th>
+          <th>Atribut</th>
+          <th class="text-right">Bobot (w)</th>
+          <th class="text-right">Persentase</th>
+          <th class="text-center" style="width: 150px;">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for k in kriteria_list %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td class="mono"><strong>{{ k.kode }}</strong></td>
+          <td><strong>{{ k.nama }}</strong></td>
+          <td>{{ k.satuan }}</td>
+          <td>
+            <span class="badge {% if k.atribut == 'Benefit' %}badge-benefit{% else %}badge-cost{% endif %}">
+              {{ k.atribut }}
+            </span>
+          </td>
+          <td class="text-right mono">{{ "%.4f"|format(k.bobot) }}</td>
+          <td class="text-right mono">{{ "%.2f"|format(k.bobot * 100) }}%</td>
+          <td class="text-center">
+            <button class="btn btn-outline btn-sm"
+              onclick="bukaModalEditKrit({{ k.id }}, '{{ k.kode|e }}', '{{ k.nama|e }}', '{{ k.satuan|e }}', '{{ k.atribut }}', {{ k.bobot }})">
+              Edit
+            </button>
+            <button class="btn btn-danger btn-sm" onclick="hapusKrit({{ k.id }}, '{{ k.kode|e }}')">
+              Hapus
+            </button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">Total Bobot Kriteria</td>
+          <td class="text-right mono">{{ "%.4f"|format(total_bobot) }}</td>
+          <td class="text-right mono">{{ "%.2f"|format(total_bobot * 100) }}%</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Tambah / Edit Kriteria -->
+<div class="modal-backdrop" id="modalKrit">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalKritTitle">Tambah Kriteria</h3>
+      <button class="modal-close" onclick="closeModal('modalKrit')">&times;</button>
+    </div>
+    <form id="formKrit" onsubmit="simpanKrit(event)">
+      <div class="modal-body">
+        <input type="hidden" id="kritId" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Kode Kriteria *</label>
+            <input type="text" id="kritKode" class="form-control" placeholder="Contoh: C7" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Satuan *</label>
+            <input type="text" id="kritSatuan" class="form-control" placeholder="Contoh: %, GB, ms, Rp" required />
+          </div>
+          <div class="form-group full">
+            <label class="form-label">Nama Kriteria *</label>
+            <input type="text" id="kritNama" class="form-control" placeholder="Contoh: Jaminan Uptime SLA" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Atribut *</label>
+            <select id="kritAtribut" class="form-control" required>
+              <option value="Benefit">Benefit (Semakin besar semakin baik)</option>
+              <option value="Cost">Cost (Semakin kecil semakin baik)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Bobot (0.00 - 1.00) *</label>
+            <input type="number" step="0.01" min="0" max="1" id="kritBobot" class="form-control" placeholder="Contoh: 0.15" required />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modalKrit')">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan Kriteria</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function bukaModalTambahKrit() {
+  document.getElementById('modalKritTitle').textContent = 'Tambah Kriteria Baru';
+  document.getElementById('kritId').value = '';
+  document.getElementById('kritKode').value = '';
+  document.getElementById('kritNama').value = '';
+  document.getElementById('kritSatuan').value = '';
+  document.getElementById('kritAtribut').value = 'Benefit';
+  document.getElementById('kritBobot').value = '0.10';
+  openModal('modalKrit');
+}
+
+function bukaModalEditKrit(id, kode, nama, satuan, atribut, bobot) {
+  document.getElementById('modalKritTitle').textContent = 'Edit Kriteria ' + kode;
+  document.getElementById('kritId').value = id;
+  document.getElementById('kritKode').value = kode;
+  document.getElementById('kritNama').value = nama;
+  document.getElementById('kritSatuan').value = satuan;
+  document.getElementById('kritAtribut').value = atribut;
+  document.getElementById('kritBobot').value = bobot;
+  openModal('modalKrit');
+}
+
+async function simpanKrit(e) {
+  e.preventDefault();
+  const id = document.getElementById('kritId').value;
+  const payload = {
+    kode: document.getElementById('kritKode').value.trim(),
+    nama: document.getElementById('kritNama').value.trim(),
+    satuan: document.getElementById('kritSatuan').value.trim(),
+    atribut: document.getElementById('kritAtribut').value,
+    bobot: parseFloat(document.getElementById('kritBobot').value),
+  };
+  try {
+    if (id) {
+      await apiRequest(`/api/kriteria/${id}`, 'PUT', payload);
+      showToast('Kriteria berhasil diperbarui.');
+    } else {
+      await apiRequest('/api/kriteria', 'POST', payload);
+      showToast('Kriteria baru berhasil ditambahkan.');
+    }
+    setTimeout(() => window.location.reload(), 500);
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+async function hapusKrit(id, kode) {
+  if (!confirm(`Yakin ingin menghapus kriteria ${kode}?`)) return;
+  try {
+    await apiRequest(`/api/kriteria/${id}`, 'DELETE');
+    showToast(`Kriteria ${kode} berhasil dihapus.`);
+    setTimeout(() => window.location.reload(), 500);
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+async function normalisasiBobot() {
+  try {
+    await apiRequest('/api/kriteria/normalisasi-bobot', 'POST');
+    showToast('Bobot kriteria berhasil dinormalisasi menjadi total 1.00.');
+    setTimeout(() => window.location.reload(), 500);
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+</script>
+{% endblock %}

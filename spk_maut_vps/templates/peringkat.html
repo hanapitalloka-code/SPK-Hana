@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+
+{% if terbaik %}
+<div class="card" style="border-left: 5px solid #059669;">
+  <div class="card-body" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+    <div>
+      <span class="badge badge-rank1" style="margin-bottom: 6px;">REKOMENDASI TERBAIK • PERINGKAT #1</span>
+      <h2 style="font-size: 20px; margin-bottom: 4px;">{{ terbaik.kode }} — {{ terbaik.nama }}</h2>
+      <p style="color:#475569;">
+        Provider: <strong>{{ terbaik.provider }}</strong> • Region: <strong>{{ terbaik.region }}</strong> •
+        Nilai Preferensi Akhir MAUT: <strong class="mono" style="color:#059669; font-size:15px;">{{ "%.6f"|format(terbaik.nilai_preferensi) }}</strong>
+      </p>
+    </div>
+    <a href="/laporan" class="btn btn-success">Lihat & Cetak Laporan →</a>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Hasil Perangkingan Seluruh Alternatif ({{ hasil_list|length }} Paket Cloud VPS)</div>
+      <div class="card-desc">Diurutkan berdasarkan nilai preferensi akhir V(x) dari tertinggi ke terendah</div>
+    </div>
+    <div class="toolbar">
+      <input type="text" id="searchRank" class="search-input" placeholder="Cari peringkat / nama paket..." onkeyup="filterTable('searchRank', 'tableRank')" />
+      <a href="/api/ekspor/csv" class="btn btn-outline">Unduh CSV</a>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table id="tableRank">
+      <thead>
+        <tr>
+          <th class="text-center" style="width: 80px;">Peringkat</th>
+          <th>Kode</th>
+          <th>Nama Alternatif</th>
+          <th>Provider</th>
+          <th>Region</th>
+          <th class="text-right">Skor V(x)</th>
+          <th style="width: 170px;">Visual Skor</th>
+          <th class="text-center">Status Rekomendasi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in hasil_list %}
+        <tr>
+          <td class="text-center"><strong>#{{ h.peringkat }}</strong></td>
+          <td class="mono"><strong>{{ h.kode }}</strong></td>
+          <td><strong>{{ h.nama }}</strong></td>
+          <td>{{ h.provider }}</td>
+          <td>{{ h.region }}</td>
+          <td class="text-right mono"><strong>{{ "%.6f"|format(h.nilai_preferensi) }}</strong></td>
+          <td>
+            <div class="bar-track" style="height:9px;">
+              <div class="bar-fill {% if h.peringkat == 1 %}top1{% endif %}" style="width: {{ (h.nilai_preferensi * 100)|round(1) }}%;"></div>
+            </div>
+          </td>
+          <td class="text-center">
+            {% if h.peringkat == 1 %}
+              <span class="badge badge-rank1">{{ h.status_rekomendasi }}</span>
+            {% elif h.peringkat <= 3 %}
+              <span class="badge badge-top3">{{ h.status_rekomendasi }}</span>
+            {% else %}
+              <span class="badge badge-default">{{ h.status_rekomendasi }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

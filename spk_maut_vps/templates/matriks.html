@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Matriks Keputusan (X) — {{ matriks|length }} Alternatif × {{ kriteria_list|length }} Kriteria</div>
+      <div class="card-desc">Tabel nilai mentah setiap alternatif beserta nilai Minimum dan Maksimum per kriteria</div>
+    </div>
+    <button class="btn btn-primary" onclick="jalankanPerhitunganMaut('/perhitungan')">▶ Proses Hitung MAUT</button>
+  </div>
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Kode</th>
+          <th>Nama Alternatif</th>
+          {% for k in kriteria_list %}
+          <th class="text-right">
+            {{ k.kode }} ({{ k.satuan }})<br />
+            <span class="badge {% if k.atribut == 'Benefit' %}badge-benefit{% else %}badge-cost{% endif %}">{{ k.atribut }} • w={{ "%.2f"|format(k.bobot) }}</span>
+          </th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in matriks %}
+        <tr>
+          <td class="mono"><strong>{{ row.alternatif.kode }}</strong></td>
+          <td>{{ row.alternatif.nama }}</td>
+          {% for k in kriteria_list %}
+          <td class="text-right mono">
+            {% set v = row.nilai.get(k.id, 0) %}
+            {% if k.satuan == 'Rp' %}
+              {{ "{:,.0f}".format(v) }}
+            {% else %}
+              {{ "%g"|format(v) }}
+            {% endif %}
+          </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="2">Nilai Minimum (x_min)</td>
+          {% for k in kriteria_list %}
+          <td class="text-right mono">
+            {% set v = min_max.get(k.id, {}).get('min', 0) %}
+            {% if k.satuan == 'Rp' %}{{ "{:,.0f}".format(v) }}{% else %}{{ "%g"|format(v) }}{% endif %}
+          </td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td colspan="2">Nilai Maksimum (x_max)</td>
+          {% for k in kriteria_list %}
+          <td class="text-right mono">
+            {% set v = min_max.get(k.id, {}).get('max', 0) %}
+            {% if k.satuan == 'Rp' %}{{ "{:,.0f}".format(v) }}{% else %}{{ "%g"|format(v) }}{% endif %}
+          </td>
+          {% endfor %}
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

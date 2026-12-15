@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Data Penilaian Alternatif terhadap Kriteria</div>
+      <div class="card-desc">Input atau perbarui nilai performa masing-masing paket Cloud VPS</div>
+    </div>
+    <div class="toolbar">
+      <input type="text" id="searchNilai" class="search-input" placeholder="Cari alternatif..." onkeyup="filterTable('searchNilai', 'tableNilai')" />
+      <button class="btn btn-success" onclick="jalankanPerhitunganMaut('/perhitungan')">Hitung Ulang MAUT</button>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table id="tableNilai">
+      <thead>
+        <tr>
+          <th>Kode</th>
+          <th>Nama Alternatif</th>
+          {% for k in kriteria_list %}
+          <th class="text-right">{{ k.kode }} ({{ k.satuan }})</th>
+          {% endfor %}
+          <th class="text-center" style="width: 110px;">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in matriks %}
+        <tr>
+          <td class="mono"><strong>{{ row.alternatif.kode }}</strong></td>
+          <td>{{ row.alternatif.nama }}</td>
+          {% for k in kriteria_list %}
+          <td class="text-right mono">
+            {% set v = row.nilai.get(k.id, 0) %}
+            {% if k.satuan == 'Rp' %}
+              {{ "{:,.0f}".format(v) }}
+            {% else %}
+              {{ "%g"|format(v) }}
+            {% endif %}
+          </td>
+          {% endfor %}
+          <td class="text-center">
+            <button class="btn btn-primary btn-sm" onclick="bukaModalNilai({{ row.alternatif.id }}, '{{ row.alternatif.kode|e }}', '{{ row.alternatif.nama|e }}')">
+              Edit Nilai
+            </button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Edit Nilai Alternatif -->
+<div class="modal-backdrop" id="modalNilai">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalNilaiTitle">Edit Nilai Alternatif</h3>
+      <button class="modal-close" onclick="closeModal('modalNilai')">&times;</button>
+    </div>
+    <form id="formNilai" onsubmit="simpanNilai(event)">
+      <div class="modal-body">
+        <input type="hidden" id="nilaiAltId" />
+        <div class="form-grid">
+          {% for k in kriteria_list %}
+          <div class="form-group">
+            <label class="form-label">{{ k.kode }} - {{ k.nama }} ({{ k.satuan }})</label>
+            <input type="number" step="any" class="form-control input-kriteria-nilai" data-kriteria-id="{{ k.id }}" id="nilai_k_{{ k.id }}" required />
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modalNilai')">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan Nilai</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const matriksMap = {
+  {% for row in matriks %}
+  "{{ row.alternatif.id }}": {
+    {% for k in kriteria_list %}
+    "{{ k.id }}": {{ row.nilai.get(k.id, 0) }},
+    {% endfor %}
+  },
+  {% endfor %}
+};
+
+function bukaModalNilai(altId, kode, nama) {
+  document.getElementById('modalNilaiTitle').textContent = `Edit Nilai: ${kode} — ${nama}`;
+  document.getElementById('nilaiAltId').value = altId;
+  const data = matriksMap[String(altId)] || {};
+  document.querySelectorAll('.input-kriteria-nilai').forEach((inp) => {
+    const kid = inp.dataset.kriteriaId;
+    inp.value = data[kid] !== undefined ? data[kid] : 0;
+  });
+  openModal('modalNilai');
+}
+
+async function simpanNilai(e) {
+  e.preventDefault();
+  const altId = document.getElementById('nilaiAltId').value;
+  const nilai = {};
+  document.querySelectorAll('.input-kriteria-nilai').forEach((inp) => {
+    nilai[inp.dataset.kriteriaId] = parseFloat(inp.value);
+  });
+  try {
+    await apiRequest(`/api/penilaian/${altId}`, 'PUT', { nilai });
+    showToast('Nilai penilaian berhasil disimpan.');
+    setTimeout(() => window.location.reload(), 500);
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+</script>
+{% endblock %}

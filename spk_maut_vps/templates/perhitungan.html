@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="alert alert-info">
+  <div>
+    <strong>Rumus MAUT:</strong>
+    Benefit <span class="mono">U(x) = (x - x_min) / (x_max - x_min)</span> •
+    Cost <span class="mono">U(x) = (x_max - x) / (x_max - x_min)</span> •
+    Preferensi Akhir <span class="mono">V(x) = Σ (w_i × U_i(x))</span>
+  </div>
+  <button class="btn btn-primary" onclick="jalankanPerhitunganMaut()">▶ Hitung Ulang MAUT</button>
+</div>
+
+<div class="card">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(this, 'tab-utilitas')">1. Normalisasi Utilitas U(x)</button>
+    <button class="tab-btn" onclick="switchTab(this, 'tab-terbobot')">2. Utilitas Berbobot w × U(x)</button>
+    <button class="tab-btn" onclick="switchTab(this, 'tab-preferensi')">3. Nilai Preferensi Akhir V(x)</button>
+  </div>
+
+  <!-- Tab 1: Normalisasi Utilitas -->
+  <div class="tab-panel active" id="tab-utilitas">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Matriks Normalisasi Nilai Utilitas Marginal U(x)</div>
+        <div class="card-desc">Setiap nilai dinormalisasi ke rentang 0.0000 sampai 1.0000</div>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Kode</th>
+            <th>Nama Alternatif</th>
+            {% for k in kriteria_list %}
+            <th class="text-right">{{ k.kode }} ({{ k.atribut }})</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in detail_rows %}
+          <tr>
+            <td class="mono"><strong>{{ row.alternatif.kode }}</strong></td>
+            <td>{{ row.alternatif.nama }}</td>
+            {% for k in kriteria_list %}
+            <td class="text-right mono">{{ "%.4f"|format(row.detail.get(k.id, {}).get('utilitas', 0)) }}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Tab 2: Utilitas Berbobot -->
+  <div class="tab-panel" id="tab-terbobot">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Matriks Nilai Utilitas Berbobot (w_j × U_j(x))</div>
+        <div class="card-desc">Perkalian nilai utilitas dengan bobot masing-masing kriteria</div>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Kode</th>
+            <th>Nama Alternatif</th>
+            {% for k in kriteria_list %}
+            <th class="text-right">{{ k.kode }} (w={{ "%.2f"|format(k.bobot) }})</th>
+            {% endfor %}
+            <th class="text-right">Total V(x)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in detail_rows %}
+          <tr>
+            <td class="mono"><strong>{{ row.alternatif.kode }}</strong></td>
+            <td>{{ row.alternatif.nama }}</td>
+            {% for k in kriteria_list %}
+            <td class="text-right mono">{{ "%.4f"|format(row.detail.get(k.id, {}).get('terbobot', 0)) }}</td>
+            {% endfor %}
+            <td class="text-right mono"><strong>{{ "%.6f"|format(row.preferensi) }}</strong></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Tab 3: Nilai Preferensi Akhir -->
+  <div class="tab-panel" id="tab-preferensi">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Ringkasan Nilai Preferensi Akhir V(x)</div>
+        <div class="card-desc">Akumulasi seluruh utilitas berbobot untuk setiap alternatif</div>
+      </div>
+      <a href="/peringkat" class="btn btn-success btn-sm">Lihat Peringkat Lengkap →</a>
+    </div>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Kode</th>
+            <th>Nama Alternatif</th>
+            <th>Provider</th>
+            <th>Region</th>
+            <th class="text-right">Nilai Preferensi V(x)</th>
+            <th class="text-center">Peringkat</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for h in hasil_list %}
+          <tr>
+            <td class="mono"><strong>{{ h.kode }}</strong></td>
+            <td>{{ h.nama }}</td>
+            <td>{{ h.provider }}</td>
+            <td>{{ h.region }}</td>
+            <td class="text-right mono"><strong>{{ "%.6f"|format(h.nilai_preferensi) }}</strong></td>
+            <td class="text-center"><strong>#{{ h.peringkat }}</strong></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

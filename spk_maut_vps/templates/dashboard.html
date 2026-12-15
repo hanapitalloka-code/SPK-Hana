@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block content %}
+
+{% if not bobot_valid %}
+<div class="alert alert-warning">
+  <div>
+    <strong>Perhatian:</strong> Total bobot kriteria saat ini adalah <strong>{{ "%.2f"|format(total_bobot) }}</strong> (seharusnya 1.00 / 100%). Silakan sesuaikan atau normalisasi bobot di halaman Data Kriteria.
+  </div>
+  <a href="/kriteria" class="btn btn-warning btn-sm">Atur Bobot</a>
+</div>
+{% endif %}
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Total Alternatif</div>
+    <div class="kpi-value">{{ total_alternatif }}</div>
+    <div class="kpi-meta">Paket Cloud VPS terdaftar</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Total Kriteria</div>
+    <div class="kpi-value">{{ total_kriteria }}</div>
+    <div class="kpi-meta">Total Bobot: {{ "%.0f"|format(total_bobot * 100) }}% ({{ "%.2f"|format(total_bobot) }})</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Status Perhitungan</div>
+    <div class="kpi-value" style="font-size: 18px; margin-top: 10px;">
+      {% if tanggal_hitung %}Tersinkronisasi{% else %}Belum Dihitung{% endif %}
+    </div>
+    <div class="kpi-meta">{% if tanggal_hitung %}Terakhir: {{ tanggal_hitung }}{% else %}Klik Proses Hitung MAUT{% endif %}</div>
+  </div>
+  <div class="kpi-card kpi-highlight">
+    <div class="kpi-label">Alternatif Terbaik (Rank #1)</div>
+    {% if terbaik %}
+      <div class="kpi-value">{{ terbaik.kode }} — {{ terbaik.nama }}</div>
+      <div class="kpi-meta">Skor Preferensi MAUT: <strong>{{ "%.6f"|format(terbaik.nilai_preferensi) }}</strong> ({{ terbaik.region }})</div>
+    {% else %}
+      <div class="kpi-value">-</div>
+      <div class="kpi-meta">Belum ada hasil peringkat</div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Grafik Top 10 Peringkat Paket Cloud VPS</div>
+        <div class="card-desc">Visualisasi Nilai Preferensi Akhir V(x) Metode MAUT</div>
+      </div>
+      <a href="/peringkat" class="btn btn-outline btn-sm">Lihat Semua</a>
+    </div>
+    <div class="card-body">
+      {% for item in top10 %}
+      <div class="bar-row">
+        <div class="bar-label" title="{{ item.kode }} - {{ item.nama }}">
+          <strong>#{{ item.peringkat }}</strong> {{ item.kode }} {{ item.nama }}
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill {% if item.peringkat == 1 %}top1{% endif %}" style="width: {{ (item.nilai_preferensi * 100)|round(1) }}%;"></div>
+        </div>
+        <div class="bar-val">{{ "%.4f"|format(item.nilai_preferensi) }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Ringkasan Kriteria & Bobot MAUT</div>
+        <div class="card-desc">Distribusi atribut Benefit dan Cost</div>
+      </div>
+      <a href="/kriteria" class="btn btn-outline btn-sm">Kelola</a>
+    </div>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Kode</th>
+            <th>Kriteria</th>
+            <th>Atribut</th>
+            <th class="text-right">Bobot</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for k in kriteria_list %}
+          <tr>
+            <td class="mono"><strong>{{ k.kode }}</strong></td>
+            <td>{{ k.nama }} <span style="color:#64748b;">({{ k.satuan }})</span></td>
+            <td>
+              <span class="badge {% if k.atribut == 'Benefit' %}badge-benefit{% else %}badge-cost{% endif %}">
+                {{ k.atribut }}
+              </span>
+            </td>
+            <td class="text-right mono">{{ "%.2f"|format(k.bobot) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="3">Total Bobot</td>
+            <td class="text-right mono">{{ "%.2f"|format(total_bobot) }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Tahapan Metode MAUT (Multi-Attribute Utility Theory)</div>
+      <div class="card-desc">Alur kerja sistem pendukung keputusan yang diterapkan pada aplikasi</div>
+    </div>
+    <a href="/perhitungan" class="btn btn-primary btn-sm">Lihat Detail Perhitungan</a>
+  </div>
+  <div class="card-body">
+    <p style="margin-bottom: 10px;">
+      Aplikasi ini mengevaluasi <strong>{{ total_alternatif }} alternatif</strong> paket Cloud VPS berdasarkan <strong>{{ total_kriteria }} kriteria</strong> terukur menggunakan metode MAUT. Setiap nilai pada matriks keputusan dinormalisasi ke skala utilitas [0, 1] sesuai jenis atributnya:
+    </p>
+    <ul style="padding-left: 20px; color: #334155;">
+      <li><strong>Kriteria Benefit:</strong> <span class="mono">U(x) = (x - x_min) / (x_max - x_min)</span> — semakin besar nilai asli, semakin tinggi utilitasnya.</li>
+      <li><strong>Kriteria Cost:</strong> <span class="mono">U(x) = (x_max - x) / (x_max - x_min)</span> — semakin kecil nilai asli (biaya/latensi), semakin tinggi utilitasnya.</li>
+      <li><strong>Nilai Preferensi Akhir:</strong> <span class="mono">V(x) = Σ (w_i × U_i(x))</span> — alternatif dengan skor V(x) tertinggi menjadi rekomendasi utama.</li>
+    </ul>
+    <p style="margin-top: 10px; font-size: 12.5px; color: #64748b;">
+      <em>Sumber Dataset:</em> Data simulasi terstruktur berbasis spesifikasi dan rentang harga standar pasar layanan Cloud VPS komersial (bukan hasil survei lapangan langsung).
+    </p>
+  </div>
+</div>
+
+{% endblock %}

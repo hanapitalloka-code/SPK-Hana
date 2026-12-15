@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card no-print">
+  <div class="card-body" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+    <div>
+      <strong>Ekspor & Cetak Laporan Hasil SPK MAUT</strong>
+      <div style="font-size:12.5px; color:#64748b;">Anda dapat mencetak halaman ini langsung ke printer/PDF atau mengunduh data hasil dalam format CSV maupun JSON.</div>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-primary" onclick="window.print()">Cetak / Simpan PDF</button>
+      <a href="/api/ekspor/csv" class="btn btn-success">Unduh Hasil CSV</a>
+      <a href="/api/ekspor/json" class="btn btn-outline">Unduh Hasil JSON</a>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <div style="border-bottom: 2px solid #0f172a; padding-bottom: 14px; margin-bottom: 18px;">
+      <h2 style="font-size: 19px; margin-bottom: 4px;">LAPORAN HASIL SISTEM PENDUKUNG KEPUTUSAN (SPK)</h2>
+      <p style="font-size: 14px; color: #334155;">Pemilihan Layanan Cloud Virtual Private Server (VPS) Terbaik Menggunakan Metode <strong>MAUT (Multi-Attribute Utility Theory)</strong></p>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; font-size: 13px; background:#f8fafc; padding:14px; border-radius:8px; border:1px solid #e2e8f0;">
+      <div>
+        <strong>Nama Mahasiswa:</strong> Hana Shafawani Pitaloka<br />
+        <strong>NIM:</strong> 231011450370<br />
+        <strong>Kelas / Semester:</strong> 06TPLM002 / Semester 6
+      </div>
+      <div>
+        <strong>Program Studi:</strong> Teknik Informatika S-1<br />
+        <strong>Tahun Akademik:</strong> 2026/2027<br />
+        <strong>Waktu Perhitungan:</strong> {{ tanggal_hitung or '-' }}
+      </div>
+    </div>
+
+    <h3 style="font-size: 15px; margin-bottom: 8px;">1. Informasi Metode & Kriteria Penilaian</h3>
+    <p style="font-size: 13px; color:#334155; margin-bottom: 10px;">
+      Perhitungan dilakukan menggunakan metode <strong>MAUT</strong> dengan normalisasi linier nilai utilitas <span class="mono">U(x) = (x - x_min)/(x_max - x_min)</span> untuk atribut Benefit dan <span class="mono">U(x) = (x_max - x)/(x_max - x_min)</span> untuk atribut Cost, serta nilai preferensi akhir <span class="mono">V(x) = Σ (w_i × U_i(x))</span>.
+    </p>
+    <div class="table-responsive" style="margin-bottom: 20px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Kode</th>
+            <th>Nama Kriteria</th>
+            <th>Satuan</th>
+            <th>Atribut</th>
+            <th class="text-right">Bobot</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for k in kriteria_list %}
+          <tr>
+            <td class="mono">{{ k.kode }}</td>
+            <td>{{ k.nama }}</td>
+            <td>{{ k.satuan }}</td>
+            <td>{{ k.atribut }}</td>
+            <td class="text-right mono">{{ "%.2f"|format(k.bobot) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="font-size: 15px; margin-bottom: 8px;">2. Hasil Perangkingan Seluruh Alternatif ({{ hasil_list|length }} Alternatif)</h3>
+    <div class="table-responsive" style="margin-bottom: 18px;">
+      <table>
+        <thead>
+          <tr>
+            <th class="text-center">Peringkat</th>
+            <th>Kode</th>
+            <th>Nama Paket Cloud VPS</th>
+            <th>Provider</th>
+            <th>Region</th>
+            <th class="text-right">Nilai Preferensi V(x)</th>
+            <th>Status Rekomendasi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for h in hasil_list %}
+          <tr>
+            <td class="text-center"><strong>#{{ h.peringkat }}</strong></td>
+            <td class="mono">{{ h.kode }}</td>
+            <td>{{ h.nama }}</td>
+            <td>{{ h.provider }}</td>
+            <td>{{ h.region }}</td>
+            <td class="text-right mono"><strong>{{ "%.6f"|format(h.nilai_preferensi) }}</strong></td>
+            <td>{{ h.status_rekomendasi }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if terbaik %}
+    <div style="background:#ecfdf5; border:1px solid #a7f3d0; padding:14px; border-radius:8px;">
+      <strong>Kesimpulan Rekomendasi Terbaik:</strong><br />
+      Berdasarkan hasil perhitungan metode MAUT terhadap {{ hasil_list|length }} alternatif dan {{ kriteria_list|length }} kriteria, alternatif terbaik adalah
+      <strong>{{ terbaik.kode }} — {{ terbaik.nama }}</strong> ({{ terbaik.provider }}, {{ terbaik.region }}) dengan nilai preferensi akhir tertinggi sebesar
+      <strong class="mono">{{ "%.6f"|format(terbaik.nilai_preferensi) }}</strong>.
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

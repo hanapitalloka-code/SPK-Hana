@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Daftar Alternatif Layanan Cloud VPS ({{ alternatif_list|length }} Data)</div>
+      <div class="card-desc">Kelola paket Cloud VPS yang menjadi kandidat evaluasi metode MAUT</div>
+    </div>
+    <div class="toolbar">
+      <input type="text" id="searchAlt" class="search-input" placeholder="Cari kode, nama, provider, region..." onkeyup="filterTable('searchAlt', 'tableAlt')" />
+      <button class="btn btn-primary" onclick="bukaModalTambahAlt()">+ Tambah Alternatif</button>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table id="tableAlt">
+      <thead>
+        <tr>
+          <th style="width: 60px;">No</th>
+          <th>Kode</th>
+          <th>Nama Paket VPS</th>
+          <th>Provider</th>
+          <th>Region</th>
+          <th>Keterangan</th>
+          <th class="text-center" style="width: 150px;">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in alternatif_list %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td class="mono"><strong>{{ a.kode }}</strong></td>
+          <td><strong>{{ a.nama }}</strong></td>
+          <td>{{ a.provider }}</td>
+          <td>{{ a.region }}</td>
+          <td style="color:#64748b;">{{ a.keterangan }}</td>
+          <td class="text-center">
+            <button class="btn btn-outline btn-sm"
+              onclick="bukaModalEditAlt({{ a.id }}, '{{ a.kode|e }}', '{{ a.nama|e }}', '{{ a.provider|e }}', '{{ a.region|e }}', '{{ a.keterangan|e }}')">
+              Edit
+            </button>
+            <button class="btn btn-danger btn-sm" onclick="hapusAlt({{ a.id }}, '{{ a.kode|e }}')">
+              Hapus
+            </button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Tambah / Edit Alternatif -->
+<div class="modal-backdrop" id="modalAlt">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalAltTitle">Tambah Alternatif</h3>
+      <button class="modal-close" onclick="closeModal('modalAlt')">&times;</button>
+    </div>
+    <form id="formAlt" onsubmit="simpanAlt(event)">
+      <div class="modal-body">
+        <input type="hidden" id="altId" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Kode Alternatif *</label>
+            <input type="text" id="altKode" class="form-control" placeholder="Contoh: A26" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Provider *</label>
+            <input type="text" id="altProvider" class="form-control" placeholder="Contoh: NusaCloud ID" required />
+          </div>
+          <div class="form-group full">
+            <label class="form-label">Nama Paket VPS *</label>
+            <input type="text" id="altNama" class="form-control" placeholder="Contoh: Nusantara Cloud Enterprise 16G" required />
+          </div>
+          <div class="form-group full">
+            <label class="form-label">Region / Lokasi Server *</label>
+            <input type="text" id="altRegion" class="form-control" placeholder="Contoh: Jakarta (ID)" required />
+          </div>
+          <div class="form-group full">
+            <label class="form-label">Keterangan</label>
+            <input type="text" id="altKet" class="form-control" placeholder="Deskripsi singkat paket VPS" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modalAlt')">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan Data</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function bukaModalTambahAlt() {
+  document.getElementById('modalAltTitle').textContent = 'Tambah Alternatif Baru';
+  document.getElementById('altId').value = '';
+  document.getElementById('altKode').value = '';
+  document.getElementById('altNama').value = '';
+  document.getElementById('altProvider').value = '';
+  document.getElementById('altRegion').value = '';
+  document.getElementById('altKet').value = '';
+  openModal('modalAlt');
+}
+
+function bukaModalEditAlt(id, kode, nama, provider, region, ket) {
+  document.getElementById('modalAltTitle').textContent = 'Edit Alternatif ' + kode;
+  document.getElementById('altId').value = id;
+  document.getElementById('altKode').value = kode;
+  document.getElementById('altNama').value = nama;
+  document.getElementById('altProvider').value = provider;
+  document.getElementById('altRegion').value = region;
+  document.getElementById('altKet').value = ket;
+  openModal('modalAlt');
+}
+
+async function simpanAlt(e) {
+  e.preventDefault();
+  const id = document.getElementById('altId').value;
+  const payload = {
+    kode: document.getElementById('altKode').value.trim(),
+    nama: document.getElementById('altNama').value.trim(),
+    provider: document.getElementById('altProvider').value.trim(),
+    region: document.getElementById('altRegion').value.trim(),
+    keterangan: document.getElementById('altKet').value.trim(),
+  };
+  try {
+    if (id) {
+      await apiRequest(`/api/alternatif/${id}`, 'PUT', payload);
+      showToast('Alternatif berhasil diperbarui.');
+    } else {
+      await apiRequest('/api/alternatif', 'POST', payload);
+      showToast('Alternatif baru berhasil ditambahkan.');
+    }
+    setTimeout(() => window.location.reload(), 500);
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+async function hapusAlt(id, kode) {
+  if (!confirm(`Yakin ingin menghapus alternatif ${kode}? Seluruh nilai penilaian terkait juga akan terhapus.`)) return;
+  try {
+    await apiRequest(`/api/alternatif/${id}`, 'DELETE');
+    showToast(`Alternatif ${kode} berhasil dihapus.`);
+    setTimeout(() => window.location.reload(), 500);
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+</script>
+{% endblock %}
